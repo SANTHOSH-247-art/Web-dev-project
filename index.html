@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineList — Personal Film Watchlist</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbbf24'/%3E%3Cpolygon points='16,6 19,12.5 26,13.5 21,18.2 22.2,25 16,21.6 9.8,25 11,18.2 6,13.5 13,12.5' fill='%2309090b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="4"></rect>
+            <line x1="7" y1="2" x2="7" y2="22"></line>
+            <line x1="17" y1="2" x2="17" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="2" y1="7" x2="7" y2="7"></line>
+            <line x1="2" y1="17" x2="7" y2="17"></line>
+            <line x1="17" y1="17" x2="22" y2="17"></line>
+            <line x1="17" y1="7" x2="22" y2="7"></line>
+          </svg>
+        </div>
+        <span class="brand-name">CineList</span>
+      </div>
+
+      <div class="nav-stats" aria-label="Watchlist Metrics">
+        <div class="metric">
+          <span class="metric-label">Films</span>
+          <strong id="totalCount">0</strong>
+        </div>
+        <span class="divider"></span>
+        <div class="metric">
+          <span class="metric-label">Watched</span>
+          <strong id="watchedCount" class="accent-emerald">0</strong>
+        </div>
+        <span class="divider"></span>
+        <div class="metric">
+          <span class="metric-label">Wishlist</span>
+          <strong id="wishlistCount" class="accent-violet">0</strong>
+        </div>
+        <span class="divider"></span>
+        <div class="metric metric-avg">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <strong id="avgRating" class="accent-gold">0.0</strong>
+          <span id="ratedMeta" class="metric-sub">(0)</span>
+        </div>
+      </div>
+
+      <button type="button" id="apiToggleBtn" class="icon-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+        </svg>
+        <span>OMDb Key</span>
+      </button>
+    </div>
+
+    <form id="apiForm" class="container api-drawer hidden">
+      <label for="apiKeyInput">OMDb API Key</label>
+      <input id="apiKeyInput" type="text" placeholder="Paste OMDb API key (optional — live poster fallback active)">
+      <button type="submit" class="btn-save">Save</button>
+    </form>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Track films you love.</h1>
+        <p>Curate your personal watchlist, fetch official posters automatically, and rate what you watch.</p>
+      </div>
+
+      <form id="movieForm" class="command-bar">
+        <div class="cmd-input-wrap">
+          <svg class="cmd-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          <label for="movieInput" class="sr-only">Movie Name</label>
+          <input id="movieInput" type="text" placeholder="Add a movie title (e.g. Oppenheimer, Blade Runner 2049, Whiplash)..." required autocomplete="off">
+        </div>
+
+        <div class="cmd-controls">
+          <label for="genreInput" class="sr-only">Genre</label>
+          <select id="genreInput">
+            <option value="Auto">Auto Genre</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Action">Action</option>
+            <option value="Drama">Drama</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Crime">Crime</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Animation">Animation</option>
+            <option value="Horror">Horror</option>
+            <option value="Romance">Romance</option>
+          </select>
+
+          <label for="statusInput" class="sr-only">Status</label>
+          <select id="statusInput">
+            <option value="false">Wishlist</option>
+            <option value="true">Watched</option>
+          </select>
+
+          <button type="submit" id="addBtn" class="btn-add">Add Film</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="controls-bar" aria-label="Filter and Search">
+      <div class="segmented" role="group" aria-label="Filter by status">
+        <button type="button" class="seg-btn active" data-filter="all">All Films</button>
+        <button type="button" class="seg-btn" data-filter="watched">Watched</button>
+        <button type="button" class="seg-btn" data-filter="wishlist">Wishlist</button>
+      </div>
+
+      <div class="right-tools">
+        <div class="search-field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <label for="searchInput" class="sr-only">Search Movies</label>
+          <input id="searchInput" type="search" placeholder="Search title, genre, year...">
+        </div>
+
+        <label for="sortSelect" class="sr-only">Sort Movies</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="rating">Sort: Top Rated</option>
+          <option value="custom">Sort: Recent / Pinned</option>
+          <option value="az">Sort: Title A–Z</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="movieGrid" class="poster-grid" aria-label="Movie Collection"></section>
+
+    <div id="emptyState" class="empty-box hidden">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2" y="2" width="20" height="20" rx="4"></rect>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+        </svg>
+      </div>
+      <h2>No matching films</h2>
+      <p>Try clearing your search filter or add a new film above.</p>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CineList Personal Cinema Vault</span>
+      <span>OMDb API &bull; LocalStorage</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
